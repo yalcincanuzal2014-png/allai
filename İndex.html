@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ALLAI — Yapay Zekâ Platformu</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Bar -->
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn" aria-label="Menüyü Aç">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="brand">
+        <div class="logo-mark">A</div>
+        <span class="brand-name">ALLAI</span>
+      </div>
+
+      <button id="newChatBtn" class="icon-btn" aria-label="Yeni Sohbet">
+        +
+      </button>
+    </header>
+
+    <!-- Yan Menü (Mobil Çekmece) -->
+    <div id="sidebarOverlay" class="overlay"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="logo-mark">A</div>
+          <span class="brand-name">ALLAI</span>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn">&times;</button>
+      </div>
+
+      <button id="sidebarNewChat" class="new-chat-pill">+ Yeni Sohbet</button>
+
+      <div class="sidebar-section">
+        <p class="section-label">Araçlar</p>
+        <button class="nav-item active" data-mode="Sohbet">Akıllı Sohbet</button>
+        <button class="nav-item" data-mode="Araştırma">İnternet Araştırması</button>
+        <button class="nav-item" data-mode="Görsel">Görsel Oluşturma</button>
+        <button class="nav-item" data-mode="Kod">Kod Yazma & Analiz</button>
+        <button class="nav-item" data-mode="Belge">PDF / Word / Excel</button>
+        <button class="nav-item" data-mode="Sesli">Sesli Asistan</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="avatar">U</div>
+          <div>
+            <div class="user-name">Misafir Kullanıcı</div>
+            <div class="user-plan">Ücretsiz Plan • Giriş Yakında</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Ana İçerik Alanı -->
+    <main id="chatContainer" class="chat-container">
+      <!-- Karşılama Ekranı -->
+      <section id="welcomeScreen" class="welcome-screen">
+        <div class="hero-glow"></div>
+        <div class="hero-logo">A</div>
+        <h1>Merhaba, ben <span class="gradient-text">ALLAI</span></h1>
+        <p class="subtitle">
+          Sohbet, araştırma, kod, görsel ve dosya analizi için tek platform.
+        </p>
+
+        <div class="quick-grid">
+          <button class="quick-card" data-prompt="Bana bir mobil uygulama fikri ver">
+            <span class="card-title">Sohbet & Fikir</span>
+            <span class="card-desc">Hızlı beyin fırtınası yap</span>
+          </button>
+          <button class="quick-card" data-prompt="HTML ve CSS ile basit bir kart tasarla">
+            <span class="card-title">Kod Yazma</span>
+            <span class="card-desc">Kod üret, açıkla ve düzelt</span>
+          </button>
+          <button class="quick-card" data-prompt="İngilizce bir e-postayı Türkçeye çevir">
+            <span class="card-title">Çeviri & Metin</span>
+            <span class="card-desc">Düzenle, özetle ve çevir</span>
+          </button>
+          <button class="quick-card" data-prompt="Bu denklemi adım adım çöz: 2x + 6 = 18">
+            <span class="card-title">Matematik</span>
+            <span class="card-desc">Adım adım problem çöz</span>
+          </button>
+        </div>
+
+        <p class="status-note">
+          Önizleme Aşaması: Şu an arayüz test modunda. Gerçek yapay zekâ bağlantısını sonraki adımda kuracağız.
+        </p>
+      </section>
+
+      <!-- Mesaj Listesi -->
+      <div id="messages" class="messages"></div>
+    </main>
+
+    <!-- Alt Mesaj Yazma Alanı -->
+    <footer class="composer-wrap">
+      <div class="composer">
+        <button id="modeBadge" class="mode-pill" type="button">Sohbet</button>
+        <textarea
+          id="messageInput"
+          rows="1"
+          placeholder="ALLAI'a bir mesaj yaz..."
+        ></textarea>
+        <button id="sendBtn" class="send-btn" aria-label="Gönder">
+          &#9658;
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
