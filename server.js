@@ -7,6 +7,15 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname)));
 
+const MODE_INSTRUCTIONS = {
+  Sohbet: "Doğal, net ve samimi bir sohbet asistanı gibi yanıt ver.",
+  Araştırma: "Konuyu maddelerle, kaynak/varsayım ayrımı belirterek ve net özetleyerek açıkla.",
+  Kod: "Temiz, çalışır ve açıklamalı kod üret; hatalı kısımları doğrudan göster.",
+  "Görsel Üret": "Kullanıcının istediği görsel için detaylı İngilizce prompt, stil önerisi ve kompozisyon notu yaz.",
+  "Dosya Analizi": "Verilen metin veya dosya içeriğini özetle, kritik noktaları ve eksikleri çıkar.",
+  Ses: "Sesli okunmaya uygun, akıcı, kısa ve doğal cümleler kur."
+};
+
 app.post("/api/chat", async (req, res) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -28,13 +37,14 @@ app.post("/api/chat", async (req, res) => {
   }
   contents.push({ role: "user", parts: [{ text: message }] });
 
+  const modeNote = MODE_INSTRUCTIONS[mode] || MODE_INSTRUCTIONS.Sohbet;
   const systemInstruction =
     `Sen ALLAI yapay zekâ platformunun asistanısın. Aktif mod: ${mode}. ` +
-    `Türkçe, net, pratik ve doğrudan yanıt ver.`;
+    `${modeNote} Türkçe, net, pratik ve doğrudan yanıt ver.`;
 
   try {
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
       {
         method: "POST",
         headers: {
@@ -62,7 +72,7 @@ app.post("/api/chat", async (req, res) => {
         .join("\n") || "Yanıt üretilemedi.";
 
     res.json({ reply });
-  } catch (err) {
+  } catch {
     res.status(502).json({ error: "Sunucu API isteğine ulaşamadı." });
   }
 });
