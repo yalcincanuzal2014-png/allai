@@ -4,15 +4,15 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "10mb" }));
 app.use(express.static(path.join(__dirname)));
 
 const MODE_INSTRUCTIONS = {
   Sohbet: "Doğal, net ve samimi bir sohbet asistanı gibi yanıt ver.",
   Araştırma: "Konuyu maddelerle, kaynak/varsayım ayrımı belirterek ve net özetleyerek açıkla.",
   Kod: "Temiz, çalışır ve açıklamalı kod üret; hatalı kısımları doğrudan göster.",
-  "Görsel Üret": "Kullanıcının istediği görsel için detaylı İngilizce prompt, stil önerisi ve kompozisyon notu yaz.",
-  "Dosya Analizi": "Verilen metin veya dosya içeriğini özetle, kritik noktaları ve eksikleri çıkar.",
+  "Görsel Üret": "Kullanıcının istediği görsel için kısa ve net İngilizce prompt üret.",
+  "Dosya Analizi": "Verilen metin, görsel veya dosya içeriğini özetle, kritik noktaları ve eksikleri çıkar.",
   Ses: "Sesli okunmaya uygun, akıcı, kısa ve doğal cümleler kur."
 };
 
@@ -22,9 +22,16 @@ app.post("/api/chat", async (req, res) => {
     return res.status(500).json({ error: "GEMINI_API_KEY tanımlı değil." });
   }
 
-  const { message, mode = "Sohbet", history = [] } = req.body || {};
-  if (!message || typeof message !== "string") {
-    return res.status(400).json({ error: "Geçerli bir mesaj gönderin." });
+  const {
+    message = "",
+    mode = "Sohbet",
+    history = [],
+    imageBase64 = "",
+    imageMimeType = "image/jpeg"
+  } = req.body || {};
+
+  if ((!message || typeof message !== "string") && !imageBase64) {
+    return res.status(400).json({ error: "Mesaj veya fotoğraf gönderin." });
   }
 
   const contents = [];
@@ -35,7 +42,21 @@ app.post("/api/chat", async (req, res) => {
       parts: [{ text: item.text }]
     });
   }
-  contents.push({ role: "user", parts: [{ text: message }] });
+
+  const userParts = [];
+  if (imageBase64 && typeof imageBase64 === "string") {
+    userParts.push({
+      inlineData: {
+        mimeType: imageMimeType || "image/jpeg",
+        data: imageBase64
+      }
+    });
+  }
+  userParts.push({
+    text: message?.trim() || "Bu fotoğrafı analiz et ve ne gördüğünü anlat."
+  });
+
+  contents.push({ role: "user", parts: userParts });
 
   const modeNote = MODE_INSTRUCTIONS[mode] || MODE_INSTRUCTIONS.Sohbet;
   const systemInstruction =
@@ -75,6 +96,17 @@ app.post("/api/chat", async (req, res) => {
   } catch {
     res.status(502).json({ error: "Sunucu API isteğine ulaşamadı." });
   }
+});
+
+app.post("/api/image", async (req, res) => {
+  const { prompt } = req.body || {};
+  if (!prompt || typeof prompt !== "string") {
+    return res.status(400).json({ error: "Görsel açıklaması gerekli." });
+  }
+
+  const encoded = encodeURIComponent(prompt.trim().slice(0, 400));
+  const imageUrl = `https://image.pollinations.ai/prompt/${encoded}?nologo=true`;
+  res.json({ imageUrl });
 });
 
 app.get("*", (req, res) => {
