@@ -127,8 +127,7 @@ function renderHistory() {
 
   nonEmptyChats.forEach((chat) => {
     const row = document.createElement("div");
-    row.style.cssText =
-      "display:flex;align-items:center;gap:6px;margin-bottom:6px;";
+    row.style.cssText = "display:flex;align-items:center;gap:6px;margin-bottom:6px;";
 
     const openBtn = document.createElement("button");
     openBtn.type = "button";
@@ -197,20 +196,45 @@ function appendMessageToChat(text, role) {
   renderHistory();
 }
 
-function handleSend(customText) {
+async function handleSend(customText) {
   const text = (customText ?? messageInput.value).trim();
   if (!text) return;
+
+  const currentChat = getActiveChat();
+  const historySnapshot = currentChat.messages.slice(-10);
 
   appendMessageToChat(text, "user");
   messageInput.value = "";
   messageInput.style.height = "auto";
 
-  setTimeout(() => {
-    appendMessageToChat(
-      `[Arayüz Test Modu • ${currentMode}]\nMesajını aldım: "${text}"\n\nSohbetin bu telefonda kaydedildi. Gerçek yapay zekâ API bağlantısını sonraki aşamada kuracağız.`,
-      "ai"
-    );
-  }, 350);
+  const thinkingDiv = document.createElement("div");
+  thinkingDiv.className = "msg ai";
+  thinkingDiv.textContent = "Düşünüyor...";
+  messagesEl.appendChild(thinkingDiv);
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: text,
+        mode: currentMode,
+        history: historySnapshot
+      })
+    });
+    const data = await res.json();
+    thinkingDiv.remove();
+
+    if (!res.ok) {
+      appendMessageToChat(`Hata: ${data.error || "Yanıt alınamadı."}`, "ai");
+      return;
+    }
+    appendMessageToChat(data.reply, "ai");
+  } catch {
+    thinkingDiv.remove();
+    appendMessageToChat("Bağlantı hatası oluştu. Lütfen tekrar dene.", "ai");
+  }
 }
 
 sendBtn.addEventListener("click", () => handleSend());
@@ -226,7 +250,6 @@ quickCards.forEach((card) => {
   });
 });
 
-// İlk yükleme
 syncModeUI(getActiveChat().mode || "Sohbet");
 renderMessages();
 renderHistory();
